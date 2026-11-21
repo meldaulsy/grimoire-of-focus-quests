@@ -1,36 +1,84 @@
-let ctx: AudioContext | null = null;
-let nodes: { stop: () => void } | null = null;
+import type { AmbientMode } from "./grimoire";
 
-export function startAmbient() {
-  if (nodes) return;
+let ctx: AudioContext | null = null;
+let master: GainNode | null = null;
+let sources: AudioScheduledSourceNode[] = [];
+let connections: AudioNode[] = [];
+let generation = 0;
+
+function audioContext() {
   ctx ??= new AudioContext();
-  const c = ctx;
-  const master = c.createGain();
-  master.gain.value = 0;
-  master.gain.linearRampToValueAtTime(0.08, c.currentTime + 2);
-  const filter = c.createBiquadFilter();
-  filter.type = "lowpass"; filter.frequency.value = 600;
-  filter.connect(master); master.connect(c.destination);
-  const oscs = [55, 82.4, 110.5].map((f, i) => {
-    const o = c.createOscillator();
-    o.type = i === 1 ? "triangle" : "sine"; o.frequency.value = f;
-    o.connect(filter); o.start(); return o;
-  });
-  const lfo = c.createOscillator(); const lfoGain = c.createGain();
-  lfo.frequency.value = 0.08; lfoGain.gain.value = 250;
-  lfo.connect(lfoGain); lfoGain.connect(filter.frequency); lfo.start();
-  nodes = { stop: () => {
-    master.gain.linearRampToValueAtTime(0, c.currentTime + 1);
-    setTimeout(() => { [...oscs, lfo].forEach((o) => o.stop()); master.disconnect(); }, 1100);
-  } };
+  return ctx;
 }
 
-export function stopAmbient() { nodes?.stop(); nodes = null; }
+export function setAmbientVolume(volume: number) {
+  if (ctx && master) master.gain.setTargetAtTime(Math.max(0, Math.min(100, volume)) / 100 * 0.3, ctx.currentTime, 0.08);
+}
+
+export function stopAmbient() {
+  generation += 1;
+  for (const source of sources) { try { source.stop(); } catch { /* Already stopped. */ } }
+  for (const node of connections) node.disconnect();
+  sources = []; connections = []; master = null;
+}
+
+export async function startAmbient(mode: AmbientMode = "crypt", volume = 40) {
+  stopAmbient();
+  if (mode === "off") return;
+  const request = generation;
+  const c = audioContext();
+  await c.resume();
+  if (request !== generation) return;
+  if (c.state !== "running") throw new Error("Audio could not start. Try playing again.");
+  master = c.createGain(); master.gain.value = 0; master.connect(c.destination);
+  connections.push(master);
+  const output = master;
+  const tone = (hz: number, gain: number, type: OscillatorType = "sine") => {
+    const oscillator = c.createOscillator(); const level = c.createGain();
+    oscillator.type = type; oscillator.frequency.value = hz; level.gain.value = gain;
+    oscillator.connect(level); level.connect(output); oscillator.start();
+    sources.push(oscillator); connections.push(oscillator, level);
+    return level;
+  };
+  const modulate = (target: AudioParam, frequency: number, depth: number) => {
+    const oscillator = c.createOscillator(); const gain = c.createGain();
+    oscillator.frequency.value = frequency; gain.gain.value = depth;
+    oscillator.connect(gain); gain.connect(target); oscillator.start();
+    sources.push(oscillator); connections.push(oscillator, gain);
+  };
+  if (mode === "rain") {
+    const buffer = c.createBuffer(1, c.sampleRate * 4, c.sampleRate);
+    const data = buffer.getChannelData(0);
+    for (let i = 0; i < data.length; i++) data[i] = Math.random() * 2 - 1;
+    const rain = c.createBufferSource(); rain.buffer = buffer; rain.loop = true;
+    const filter = c.createBiquadFilter(); filter.type = "lowpass"; filter.frequency.value = 1700;
+    const gain = c.createGain(); gain.gain.value = 0.8;
+    rain.connect(filter); filter.connect(gain); gain.connect(output); rain.start();
+    sources.push(rain); connections.push(rain, filter, gain);
+    modulate(filter.frequency, 0.07, 1000);
+    tone(55, 0.15); tone(73.4, 0.08);
+  } else if (mode === "crypt") {
+    [55, 82.41, 110.2, 164.81].forEach((hz, i) => {
+      const gain = tone(hz, i === 0 ? 0.24 : 0.1, i === 1 ? "triangle" : "sine");
+      modulate(gain.gain, 0.05 + i * 0.023, 0.04);
+    });
+  } else {
+    tone(65.41, 0.16);
+    [261.63, 392, 523.25, 659.25].forEach((hz, i) => {
+      const gain = tone(hz, 0.055);
+      modulate(gain.gain, 0.17 + i * 0.051, 0.05);
+    });
+  }
+  output.gain.linearRampToValueAtTime(volume / 100 * 0.3, c.currentTime + 0.5);
+}
 
 export function chime() {
-  ctx ??= new AudioContext();
-  const c = ctx; const o = c.createOscillator(); const g = c.createGain();
-  o.frequency.value = 880; o.type = "sine";
-  g.gain.setValueAtTime(0.15, c.currentTime); g.gain.exponentialRampToValueAtTime(0.001, c.currentTime + 2);
-  o.connect(g); g.connect(c.destination); o.start(); o.stop(c.currentTime + 2);
+  try {
+    const c = audioContext(); void c.resume();
+    const o = c.createOscillator(); const g = c.createGain();
+    o.frequency.value = 880;
+    g.gain.setValueAtTime(0.15, c.currentTime); g.gain.exponentialRampToValueAtTime(0.001, c.currentTime + 2);
+    o.connect(g); g.connect(c.destination); o.start(); o.stop(c.currentTime + 2);
+    o.onended = () => { o.disconnect(); g.disconnect(); };
+  } catch { /* Timer rewards must still complete when audio is unavailable. */ }
 }
