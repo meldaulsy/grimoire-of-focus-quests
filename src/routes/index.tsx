@@ -1,23 +1,60 @@
 import { createFileRoute } from "@tanstack/react-router";
+import { useState } from "react";
+import { Hourglass } from "@/components/grimoire/Hourglass";
+import { Wraith } from "@/components/grimoire/Wraith";
+import { SealedErrors } from "@/components/grimoire/SealedErrors";
+import { useGrimoire } from "@/lib/use-grimoire";
+import { RITUAL_DAMAGE, RITUAL_ESSENCE, dealDamage, titleFor } from "@/lib/grimoire";
+import { startAmbient, stopAmbient } from "@/lib/ambient";
 
-// The home route ships no og:image, so serve-time hosting can inject the
-// project's social preview (explicit og:image or latest screenshot).
 export const Route = createFileRoute("/")({
+  head: () => ({
+    meta: [
+      { title: "Grimoire of Focus — Gothic study timer & quest tracker" },
+      { name: "description", content: "Focus rituals, a procrastination wraith to slay, and a grimoire of sealed errors to master." },
+      { property: "og:title", content: "Grimoire of Focus" },
+      { property: "og:description", content: "A gothic-alchemical focus and study companion for Kiroween." },
+      { property: "og:type", content: "website" },
+      { name: "twitter:card", content: "summary_large_image" },
+    ],
+  }),
   component: Index,
 });
 
-// IMPORTANT: Replace this placeholder. See ./README.md for routing conventions.
 function Index() {
+  const [state, update] = useGrimoire();
+  const [ambient, setAmbient] = useState(false);
+  const [hitKey, setHitKey] = useState(0);
+
+  if (!state) return <div className="flex min-h-screen items-center justify-center font-display text-muted-foreground">Opening the grimoire…</div>;
+
   return (
-    <div
-      className="flex min-h-screen items-center justify-center"
-      style={{ backgroundColor: "#fcfbf8" }}
-    >
-      <img
-        data-lovable-blank-page-placeholder="REMOVE_THIS"
-        src="https://cdn.gpteng.co/blank-app-v1.svg"
-        alt="Your app will live here!"
-      />
-    </div>
+    <main className="mx-auto max-w-6xl px-4 py-8 sm:py-12">
+      <header className="mb-8 flex flex-col gap-4 sm:flex-row sm:items-end sm:justify-between">
+        <div>
+          <p className="font-lore italic text-muted-foreground">☾ Kiroween edition</p>
+          <h1 className="font-display text-3xl tracking-[0.15em] text-foreground sm:text-4xl">Grimoire of Focus</h1>
+        </div>
+        <div className="flex flex-wrap items-center gap-2 text-sm">
+          <span className="rounded-md border border-border px-3 py-1.5"><span className="text-muted-foreground">Title </span><span className="text-primary">{titleFor(state.level)}</span></span>
+          <span className="rounded-md border border-border px-3 py-1.5"><span className="text-muted-foreground">Essence </span><span className="tabular-nums text-elixir">{state.essence}</span></span>
+          <span className="rounded-md border border-border px-3 py-1.5"><span className="text-muted-foreground">Rituals </span><span className="tabular-nums">{state.rituals}</span></span>
+          <button className="btn" aria-pressed={ambient} onClick={() => { ambient ? stopAmbient() : startAmbient(); setAmbient(!ambient); }}>
+            {ambient ? "🔊 Ambience" : "🔇 Ambience"}
+          </button>
+        </div>
+      </header>
+
+      <div className="grid gap-6 lg:grid-cols-2">
+        <Hourglass state={state} update={update} onRitualComplete={() => {
+          update((s) => ({ ...dealDamage(s, RITUAL_DAMAGE), essence: dealDamage(s, RITUAL_DAMAGE).essence + RITUAL_ESSENCE, rituals: s.rituals + 1 }));
+          setHitKey((k) => k + 1);
+        }} />
+        <Wraith state={state} update={update} hitKey={hitKey} />
+        <div className="lg:col-span-2"><SealedErrors state={state} update={update} /></div>
+      </div>
+
+      <footer className="mt-10 text-center font-lore text-sm italic text-muted-foreground">Your progress is kept in this browser.</footer>
+    </main>
   );
 }

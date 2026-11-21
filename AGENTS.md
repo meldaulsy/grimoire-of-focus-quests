@@ -28,3 +28,8 @@ use the editor.
   own key and store it in Secrets.
 - **Secrets.** Lovable manages them. Do not put secret values in the repo.
 <!-- LOVABLE:END -->
+
+## Project rules
+- Game rules (damage, HP, titles, Essence) live as pure functions in `src/lib/grimoire.ts` so they stay testable; components only call them.
+- App state persists to localStorage via `useGrimoire` (read in useEffect) — keeps SSR hydration-safe without a backend.
+- `.kiro/` is part of the deliverable and must stay tracked in git.

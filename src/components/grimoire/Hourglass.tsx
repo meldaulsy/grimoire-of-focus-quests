@@ -1,0 +1,103 @@
+import { useEffect, useRef, useState } from "react";
+import type { GrimoireState } from "@/lib/grimoire";
+import { chime } from "@/lib/ambient";
+
+type Props = { state: GrimoireState; update: (fn: (s: GrimoireState) => GrimoireState) => void; onRitualComplete: () => void };
+
+export function Hourglass({ state, update, onRitualComplete }: Props) {
+  const [mode, setMode] = useState<"focus" | "break">("focus");
+  const total = (mode === "focus" ? state.focusMin : state.breakMin) * 60;
+  const [left, setLeft] = useState(total);
+  const [running, setRunning] = useState(false);
+  const [lapses, setLapses] = useState(0);
+  const [warning, setWarning] = useState<string | null>(null);
+  const endRef = useRef<number>(0);
+
+  useEffect(() => { if (!running) setLeft(total); }, [total]); // eslint-disable-line react-hooks/exhaustive-deps
+
+  useEffect(() => {
+    if (!running) return;
+    endRef.current = Date.now() + left * 1000;
+    const t = setInterval(() => {
+      const r = Math.max(0, Math.round((endRef.current - Date.now()) / 1000));
+      setLeft(r);
+      if (r === 0) {
+        setRunning(false); chime();
+        if (mode === "focus") { onRitualComplete(); setMode("break"); setLeft(state.breakMin * 60); }
+        else { setMode("focus"); setLeft(state.focusMin * 60); }
+      }
+    }, 250);
+    return () => clearInterval(t);
+  }, [running]); // eslint-disable-line react-hooks/exhaustive-deps
+
+  useEffect(() => {
+    if (!running || !state.strict || mode !== "focus") return;
+    const onVis = () => { if (document.hidden) { setLapses((l) => l + 1); setWarning("The Wraith felt you stray. Return to your ritual."); } };
+    document.addEventListener("visibilitychange", onVis);
+    return () => document.removeEventListener("visibilitychange", onVis);
+  }, [running, state.strict, mode]);
+
+  const reset = () => {
+    if (running && state.strict && mode === "focus" && !confirm("Abandon the ritual? The Wraith grows stronger when you quit early.")) return;
+    setRunning(false); setLeft(total); setWarning(null);
+  };
+  const switchMode = (m: "focus" | "break") => { setRunning(false); setMode(m); };
+
+  const pct = 1 - left / total;
+  const R = 110, C = 2 * Math.PI * R;
+  const mm = String(Math.floor(left / 60)).padStart(2, "0"), ss = String(left % 60).padStart(2, "0");
+
+  return (
+    <section className="panel p-5 sm:p-6" aria-label="Focus timer">
+      <header className="mb-4 flex items-center justify-between">
+        <h2 className="font-display text-lg tracking-wider text-accent">Cursed Hourglass</h2>
+        <div className="flex gap-1 rounded-md bg-muted p-1 text-xs">
+          {(["focus", "break"] as const).map((m) => (
+            <button key={m} onClick={() => switchMode(m)} className={`rounded px-3 py-1 transition ${mode === m ? "bg-primary text-primary-foreground" : "text-muted-foreground"}`}>
+              {m === "focus" ? "Ritual" : "Respite"}
+            </button>
+          ))}
+        </div>
+      </header>
+
+      {warning && (
+        <div role="alert" className="mb-4 rounded-md border border-ember/50 bg-ember/10 px-3 py-2 text-sm text-ember">
+          {warning} <span className="opacity-70">(lapses: {lapses})</span>
+          <button className="ml-2 underline" onClick={() => setWarning(null)}>dismiss</button>
+        </div>
+      )}
+
+      <div className="relative mx-auto aspect-square w-full max-w-[260px]">
+        <svg viewBox="0 0 260 260" className="h-full w-full -rotate-90">
+          <circle cx="130" cy="130" r={R} fill="none" stroke="var(--muted)" strokeWidth="8" />
+          <circle cx="130" cy="130" r={R} fill="none" stroke={mode === "focus" ? "var(--primary)" : "var(--elixir)"} strokeWidth="8" strokeLinecap="round"
+            strokeDasharray={C} strokeDashoffset={C * (1 - pct)} style={{ transition: "stroke-dashoffset 0.3s linear", filter: "drop-shadow(0 0 8px var(--primary))" }} />
+        </svg>
+        <div className="absolute inset-0 flex flex-col items-center justify-center">
+          <span className="font-display text-5xl tabular-nums text-foreground">{mm}:{ss}</span>
+          <span className="mt-1 font-lore text-sm italic text-muted-foreground">{mode === "focus" ? "the sand bleeds…" : "breathe, alchemist"}</span>
+        </div>
+      </div>
+
+      <div className="mt-5 flex justify-center gap-2">
+        <button className="btn btn-arcane min-w-24" onClick={() => setRunning((r) => !r)}>{running ? "Pause" : "Begin"}</button>
+        <button className="btn" onClick={reset}>Reset</button>
+      </div>
+
+      <div className="mt-5 grid grid-cols-2 gap-3 text-xs text-muted-foreground">
+        <label>Ritual (min)
+          <input type="number" min={1} max={120} className="field mt-1" value={state.focusMin} disabled={running}
+            onChange={(e) => update((s) => ({ ...s, focusMin: Math.min(120, Math.max(1, +e.target.value || 1)) }))} />
+        </label>
+        <label>Respite (min)
+          <input type="number" min={1} max={120} className="field mt-1" value={state.breakMin} disabled={running}
+            onChange={(e) => update((s) => ({ ...s, breakMin: Math.min(120, Math.max(1, +e.target.value || 1)) }))} />
+        </label>
+      </div>
+      <label className="mt-3 flex items-center gap-2 text-sm text-muted-foreground">
+        <input type="checkbox" className="accent-primary" checked={state.strict} onChange={(e) => update((s) => ({ ...s, strict: e.target.checked }))} />
+        Strict focus — warn me if I stray or quit early
+      </label>
+    </section>
+  );
+}

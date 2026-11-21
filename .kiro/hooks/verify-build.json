@@ -1,0 +1,10 @@
+{
+  "name": "verify-build",
+  "description": "Run tests and a production build whenever source files are saved.",
+  "version": "1",
+  "when": { "type": "fileEdited", "patterns": ["src/**/*.ts", "src/**/*.tsx", "src/styles.css"] },
+  "then": {
+    "type": "runCommand",
+    "commands": ["bun install", "bunx vitest run", "bun run build"]
+  }
+}
