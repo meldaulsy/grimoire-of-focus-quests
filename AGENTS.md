@@ -33,3 +33,6 @@ use the editor.
 - Game rules (damage, HP, titles, Essence) live as pure functions in `src/lib/grimoire.ts` so they stay testable; components only call them.
 - App state persists to localStorage via `useGrimoire` (read in useEffect) — keeps SSR hydration-safe without a backend.
 - `.kiro/` is part of the deliverable and must stay tracked in git.
+- Monster stage selection and all progression actions remain pure functions in the game-rules module so every reward and threshold can be tested without rendering.
+- Ambient owns playback UI while the audio module owns a single cancellable Web Audio graph; this prevents overlapping soundscapes and stale async starts.
+- Monster portraits use CDN asset pointers, with arrival effects in global semantic-token CSS, to keep binaries out of git and motion accessible.

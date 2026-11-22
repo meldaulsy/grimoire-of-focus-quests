@@ -34,4 +34,8 @@ Ominous but encouraging. The student is an apprentice alchemist; procrastination
 Use the plain term in `aria-label`s alongside the flavour term for accessibility.
 
 ## Motion
-Subtle only: slow glow pulses, gentle shake on damage, fade-ins. Respect `prefers-reduced-motion`.
+Normal interactions remain subtle: glow cues, gentle shake on damage, fade-ins. Monster evolution is the dramatic exception: violet wraith/lich, crimson stalker/sovereign, silver gargoyle flash with a unique arrival per creature. Respect `prefers-reduced-motion`; remove flashes and movement for that preference.
+
+## Bestiary & sound
+- Use consistent illustrated full-body gothic creatures, not emoji substitutes. Keep portraits framed at stable dimensions and clearly visible, with unlocked/locked stages and readable vitality/progression labels.
+- Ambient soundscapes are synthesized by Web Audio only, started through user interaction with explicit Off, Play/Pause, volume and status controls. Saved selection must never start sound automatically.

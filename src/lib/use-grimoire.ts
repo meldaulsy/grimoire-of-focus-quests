@@ -1,5 +1,5 @@
 import { useCallback, useEffect, useState } from "react";
-import { seedState, type GrimoireState } from "./grimoire";
+import { durationMinutes, seedState, type GrimoireState } from "./grimoire";
 
 const KEY = "grimoire-of-focus:v1";
 
@@ -9,7 +9,13 @@ export function useGrimoire() {
     let s: GrimoireState;
     try {
       const raw = localStorage.getItem(KEY);
-      s = raw ? { ...seedState(), ...JSON.parse(raw) } : seedState();
+      const parsed = raw ? JSON.parse(raw) : null;
+      s = parsed && typeof parsed === "object" ? { ...seedState(), ...parsed } : seedState();
+      if (!Array.isArray(s.quests) || !Array.isArray(s.errors) || !Number.isFinite(s.level) || s.level < 1 || !Number.isFinite(s.hp)) s = seedState();
+      s.focusMin = durationMinutes(s.focusMin); s.breakMin = durationMinutes(s.breakMin);
+      s.evolutionXp = Number.isFinite(s.evolutionXp) ? Math.max(0, s.evolutionXp % 100) : 0;
+      s.ambientMode = ["off", "rain", "crypt", "chimes"].includes(s.ambientMode) ? s.ambientMode : "off";
+      s.ambientVolume = Number.isFinite(s.ambientVolume) ? Math.max(0, Math.min(100, s.ambientVolume)) : 40;
     } catch { s = seedState(); }
     setState(s);
   }, []);

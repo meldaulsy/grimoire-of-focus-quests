@@ -1,6 +1,9 @@
 import { useEffect, useRef, useState } from "react";
 import type { GrimoireState } from "@/lib/grimoire";
 import { chime } from "@/lib/ambient";
+import { durationMinutes } from "@/lib/grimoire";
+import { Button } from "@/components/ui/button";
+import { Play, Pause, RotateCcw } from "lucide-react";
 
 type Props = { state: GrimoireState; update: (fn: (s: GrimoireState) => GrimoireState) => void; onRitualComplete: () => void };
 
@@ -41,7 +44,11 @@ export function Hourglass({ state, update, onRitualComplete }: Props) {
     if (running && state.strict && mode === "focus" && !confirm("Abandon the ritual? The Wraith grows stronger when you quit early.")) return;
     setRunning(false); setLeft(total); setWarning(null);
   };
-  const switchMode = (m: "focus" | "break") => { setRunning(false); setMode(m); };
+  const switchMode = (m: "focus" | "break") => {
+    if (running && state.strict && mode === "focus" && m !== mode && !confirm("Abandon the ritual?")) return;
+    if (m === mode) return;
+    setRunning(false); setMode(m); setLeft((m === "focus" ? state.focusMin : state.breakMin) * 60); setWarning(null);
+  };
 
   const pct = 1 - left / total;
   const R = 110, C = 2 * Math.PI * R;
@@ -50,12 +57,12 @@ export function Hourglass({ state, update, onRitualComplete }: Props) {
   return (
     <section className="panel p-5 sm:p-6" aria-label="Focus timer">
       <header className="mb-4 flex items-center justify-between">
-        <h2 className="font-display text-lg tracking-wider text-accent">Cursed Hourglass</h2>
+        <h2 className="font-display text-lg text-accent">Cursed Hourglass</h2>
         <div className="flex gap-1 rounded-md bg-muted p-1 text-xs">
           {(["focus", "break"] as const).map((m) => (
-            <button key={m} onClick={() => switchMode(m)} className={`rounded px-3 py-1 transition ${mode === m ? "bg-primary text-primary-foreground" : "text-muted-foreground"}`}>
+            <Button variant="ghost" size="sm" key={m} aria-pressed={mode === m} onClick={() => switchMode(m)} className={`px-2 ${mode === m ? "bg-primary text-primary-foreground" : "text-muted-foreground"}`}>
               {m === "focus" ? "Ritual" : "Respite"}
-            </button>
+            </Button>
           ))}
         </div>
       </header>
@@ -63,7 +70,7 @@ export function Hourglass({ state, update, onRitualComplete }: Props) {
       {warning && (
         <div role="alert" className="mb-4 rounded-md border border-ember/50 bg-ember/10 px-3 py-2 text-sm text-ember">
           {warning} <span className="opacity-70">(lapses: {lapses})</span>
-          <button className="ml-2 underline" onClick={() => setWarning(null)}>dismiss</button>
+          <Button variant="link" size="sm" onClick={() => setWarning(null)}>Dismiss</Button>
         </div>
       )}
 
@@ -80,18 +87,24 @@ export function Hourglass({ state, update, onRitualComplete }: Props) {
       </div>
 
       <div className="mt-5 flex justify-center gap-2">
-        <button className="btn btn-arcane min-w-24" onClick={() => setRunning((r) => !r)}>{running ? "Pause" : "Begin"}</button>
-        <button className="btn" onClick={reset}>Reset</button>
+        <Button className="min-w-28 glow" onClick={() => setRunning((r) => !r)}>{running ? <Pause /> : <Play />}{running ? "Pause" : "Begin"}</Button>
+        <Button variant="secondary" size="icon" onClick={reset} aria-label="Reset focus timer" title="Reset timer"><RotateCcw /></Button>
+      </div>
+
+      <div className="mt-4 flex flex-wrap justify-center gap-1" aria-label="Timer duration presets">
+        {[1, 15, 25, 45, 60].map((min) => <Button key={min} variant="ghost" size="sm" disabled={running} aria-pressed={(mode === "focus" ? state.focusMin : state.breakMin) === min} onClick={() => {
+          update((s) => ({ ...s, [mode === "focus" ? "focusMin" : "breakMin"]: min })); setLeft(min * 60);
+        }} className={(mode === "focus" ? state.focusMin : state.breakMin) === min ? "bg-secondary text-primary" : "text-muted-foreground"}>{min}m</Button>)}
       </div>
 
       <div className="mt-5 grid grid-cols-2 gap-3 text-xs text-muted-foreground">
         <label>Ritual (min)
           <input type="number" min={1} max={120} className="field mt-1" value={state.focusMin} disabled={running}
-            onChange={(e) => update((s) => ({ ...s, focusMin: Math.min(120, Math.max(1, +e.target.value || 1)) }))} />
+            onChange={(e) => update((s) => ({ ...s, focusMin: durationMinutes(+e.target.value) }))} />
         </label>
         <label>Respite (min)
           <input type="number" min={1} max={120} className="field mt-1" value={state.breakMin} disabled={running}
-            onChange={(e) => update((s) => ({ ...s, breakMin: Math.min(120, Math.max(1, +e.target.value || 1)) }))} />
+            onChange={(e) => update((s) => ({ ...s, breakMin: durationMinutes(+e.target.value) }))} />
         </label>
       </div>
       <label className="mt-3 flex items-center gap-2 text-sm text-muted-foreground">

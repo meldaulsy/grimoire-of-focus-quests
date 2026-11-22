@@ -3,14 +3,18 @@
 ## 1. Cursed Hourglass (focus timer)
 - Modes: `focus` (default 25 min) and `break` (default 5 min); both editable 1–120 min.
 - Controls: start, pause, reset. Circular progress ring shows elapsed fraction.
+- Quick presets: 1m, 15m, 25m, 45m, 60m apply to the selected mode; exact custom integer minutes supported (including 35m). Durations cannot change while running.
 - On focus completion: Wraith takes **25 damage**, +10 Essence, switch to break.
 - Strict focus (toggle): while a ritual runs, leaving the tab shows a warning banner and counts a "lapse"; resetting early asks for confirmation.
-- Ambient sound toggle: generated drone via Web Audio API (no audio files).
+- Ambient modes: Off, Haunted Rain & Wind (filtered looping synthesized noise + wind modulation), Candlelit Crypt Drone (layered oscillators), Midnight Chimes / Pulse (modulated harmonic tones). Web Audio only; no external audio files. Resume AudioContext from user interaction, volume 0–100%, playing/muted/silent indicator, pause/play. Off and pause stop and disconnect all sound nodes. Saved mode never autoplays on reload.
 
 ## 2. Procrastination Wraith (quests + boss)
-- Quests: add, complete, delete. Completing a quest deals **15 damage**.
+- Quests: add, complete, delete. Completing a quest deals **15 damage** and grants **15 Essence** once. Completed quests cannot repeatedly farm rewards.
 - Wraith HP = `100 + (level - 1) * 50`. At 0 HP: level +1, title upgraded, +50 Essence, new wraith with full HP.
 - Titles by level: Initiate, Apprentice, Adept, Alchemist, Magister, Archmage (cap).
+- Alternate level progression: earned Essence from quests (+15), rituals (+10), and unsealed errors (+20) fills a 100-point level progress bar. Each 100 advances a level and refills monster HP. Defeat still advances a level and grants +50 Essence; defeat bonus does not count toward alternate progression and resets its progress before action Essence is added. Existing saved Essence is not retroactively counted.
+- Monster stages: Level 1 Spectral Wraith; Level 2 Hollow Stalker; Level 3 Grim Gargoyle; Level 4 Shadow Lich; Level 5+ Abyssal Sovereign. Levels/HP continue growing after creature appearance caps.
+- Show illustrated current creature, name, level, HP, Essence progress, and five unlocked/locked stage portraits. New creature triggers a colored glow flash and unique arrival: drifting wraith, lunging stalker, dropping/slamming gargoyle, rotating arcane lich summon, rising sovereign. Respect reduced motion.
 
 ## 3. Sealed Errors (mistake log)
 - Entry: topic, what went wrong, fix/takeaway, createdAt, unsealed flag.
@@ -23,3 +27,4 @@
 - Read only after hydration (in `useEffect`) to avoid SSR mismatch; write on every change.
 - Missing/corrupt data falls back to seeded sample state.
 - Timer running state is NOT persisted (only durations and settings).
+- Persist evolutionXp, ambientMode and ambientVolume alongside existing state. Older saves receive safe defaults without losing quests, errors, levels or Essence. Audio playing state is not persisted.

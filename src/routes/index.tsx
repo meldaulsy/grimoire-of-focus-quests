@@ -4,8 +4,8 @@ import { Hourglass } from "@/components/grimoire/Hourglass";
 import { Wraith } from "@/components/grimoire/Wraith";
 import { SealedErrors } from "@/components/grimoire/SealedErrors";
 import { useGrimoire } from "@/lib/use-grimoire";
-import { RITUAL_DAMAGE, RITUAL_ESSENCE, dealDamage, titleFor } from "@/lib/grimoire";
-import { startAmbient, stopAmbient } from "@/lib/ambient";
+import { completeRitual, titleFor } from "@/lib/grimoire";
+import { Ambient } from "@/components/grimoire/Ambient";
 
 export const Route = createFileRoute("/")({
   head: () => ({
@@ -23,7 +23,6 @@ export const Route = createFileRoute("/")({
 
 function Index() {
   const [state, update] = useGrimoire();
-  const [ambient, setAmbient] = useState(false);
   const [hitKey, setHitKey] = useState(0);
 
   if (!state) return <div className="flex min-h-screen items-center justify-center font-display text-muted-foreground">Opening the grimoire…</div>;
@@ -39,15 +38,13 @@ function Index() {
           <span className="rounded-md border border-border px-3 py-1.5"><span className="text-muted-foreground">Title </span><span className="text-primary">{titleFor(state.level)}</span></span>
           <span className="rounded-md border border-border px-3 py-1.5"><span className="text-muted-foreground">Essence </span><span className="tabular-nums text-elixir">{state.essence}</span></span>
           <span className="rounded-md border border-border px-3 py-1.5"><span className="text-muted-foreground">Rituals </span><span className="tabular-nums">{state.rituals}</span></span>
-          <button className="btn" aria-pressed={ambient} onClick={() => { ambient ? stopAmbient() : startAmbient(); setAmbient(!ambient); }}>
-            {ambient ? "🔊 Ambience" : "🔇 Ambience"}
-          </button>
         </div>
       </header>
 
-      <div className="grid gap-6 lg:grid-cols-2">
+       <div className="mb-6"><Ambient state={state} update={update} /></div>
+       <div className="grid gap-6 lg:grid-cols-2">
         <Hourglass state={state} update={update} onRitualComplete={() => {
-          update((s) => ({ ...dealDamage(s, RITUAL_DAMAGE), essence: dealDamage(s, RITUAL_DAMAGE).essence + RITUAL_ESSENCE, rituals: s.rituals + 1 }));
+           update(completeRitual);
           setHitKey((k) => k + 1);
         }} />
         <Wraith state={state} update={update} hitKey={hitKey} />

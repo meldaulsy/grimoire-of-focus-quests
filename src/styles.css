@@ -125,7 +125,7 @@ body { background: var(--gradient-void); background-attachment: fixed; min-heigh
 @utility panel {
   background: color-mix(in oklab, var(--card) 85%, transparent);
   border: 1px solid var(--border);
-  border-radius: calc(var(--radius) + 4px);
+  border-radius: var(--radius);
   backdrop-filter: blur(6px);
   box-shadow: inset 0 1px 0 color-mix(in oklab, var(--accent) 10%, transparent);
 }
@@ -151,4 +151,34 @@ body { background: var(--gradient-void); background-attachment: fixed; min-heigh
 @keyframes float { 0%,100% { transform: translateY(0) } 50% { transform: translateY(-8px) } }
 @utility animate-hit { animation: wraith-hit 0.4s ease; }
 @utility animate-float { animation: float 5s ease-in-out infinite; }
+.ambient-bar { border-block: 1px solid var(--border); padding: 1rem 0; }
+.monster-scene { position: relative; isolation: isolate; overflow: hidden; padding-block: 1rem 0.5rem; --summon-color: var(--primary); }
+.monster-stalker, .monster-sovereign { --summon-color: var(--ember); }
+.monster-gargoyle { --summon-color: var(--accent); }
+.monster-entrance { height: 210px; display: flex; justify-content: center; }
+.monster-portrait { height: 100%; width: 150px; object-fit: contain; mix-blend-mode: screen; filter: drop-shadow(0 0 12px color-mix(in oklab, var(--summon-color) 35%, transparent)); }
+.summon-ring { position: absolute; left: calc(50% - 85px); top: 180px; width: 170px; height: 30px; border: 1px solid var(--summon-color); border-radius: 50%; opacity: 0.4; box-shadow: var(--glow); }
+.summon-flash { position: absolute; inset: 0; z-index: 2; pointer-events: none; background: var(--summon-color); animation: summon-flash 1.3s ease-out both; }
+.entrance-wraith { animation: drift-in 1.3s ease-out both; }
+.entrance-stalker { animation: shadow-lunge 1s ease-out both; }
+.entrance-gargoyle { animation: stone-slam 1s ease-out both; }
+.entrance-lich { animation: arcane-summon 1.4s ease-out both; }
+.entrance-sovereign { animation: sovereign-rise 1.6s ease-out both; }
+.stage-badge { min-width: 0; border: 1px solid var(--border); border-radius: 4px; padding: 3px; color: var(--muted-foreground); background: var(--muted); }
+.stage-badge img { height: 52px; width: 100%; object-fit: contain; mix-blend-mode: screen; }
+.stage-current { border-color: var(--primary); color: var(--accent); box-shadow: var(--glow); }
+progress { display: block; width: 100%; height: 7px; border: 0; border-radius: 8px; overflow: hidden; appearance: none; background: var(--muted); }
+progress::-webkit-progress-bar { background: var(--muted); }
+progress::-webkit-progress-value { background: var(--primary); transition: width 0.5s; }
+.vitality::-webkit-progress-value { background: var(--ember); }
+.vitality::-moz-progress-bar { background: var(--ember); }
+.essence-progress::-webkit-progress-value { background: var(--elixir); }
+.essence-progress::-moz-progress-bar { background: var(--elixir); }
+@keyframes summon-flash { 0% { opacity: 0; } 18% { opacity: 0.6; } 100% { opacity: 0; } }
+@keyframes drift-in { from { opacity: 0; transform: translate(-35px, -20px); } to { opacity: 1; transform: translate(0); } }
+@keyframes shadow-lunge { 0% { opacity: 0; transform: scale(0.4) translateX(70px); filter: blur(8px); } 65% { transform: scale(1.08); } 100% { opacity: 1; transform: scale(1); filter: blur(0); } }
+@keyframes stone-slam { 0% { opacity: 0; transform: translateY(-170px); } 55% { opacity: 1; transform: translateY(8px); } 72% { transform: translateY(-5px); } 100% { transform: translateY(0); } }
+@keyframes arcane-summon { from { opacity: 0; transform: scale(0.6) rotate(-12deg); filter: brightness(3); } to { opacity: 1; transform: scale(1) rotate(0); filter: brightness(1); } }
+@keyframes sovereign-rise { from { opacity: 0; transform: translateY(90px) scale(0.85); } to { opacity: 1; transform: translateY(0) scale(1); } }
+@media (max-width: 480px) { section[aria-label="Focus timer"] > header { flex-wrap: wrap; gap: 0.75rem; } }
 @media (prefers-reduced-motion: reduce) { * { animation: none !important; transition: none !important; } }
