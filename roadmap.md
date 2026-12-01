@@ -1,5 +1,6 @@
-# Kiroween upgrade
-- [x] Evolving illustrated monsters, level progression and unique arrivals
-- [x] Custom timer presets with saved durations
-- [x] Synthesized ambient modes, volume and reliable playback
-- [x] Sync .kiro guidance and verify existing workflows
+# Kiroween final polish
+- [x] Potion Cauldron with harmonious/chaotic brews
+- [x] Whispering Tombstone notes with recall quiz
+- [x] Tab-slip cobweb curse with monster healing
+- [x] Monthly companion, study calendar and best-month crown
+- [x] Sync .kiro specs/steering

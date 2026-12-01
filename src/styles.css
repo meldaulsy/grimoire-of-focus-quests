@@ -182,3 +182,31 @@ progress::-webkit-progress-value { background: var(--primary); transition: width
 @keyframes sovereign-rise { from { opacity: 0; transform: translateY(90px) scale(0.85); } to { opacity: 1; transform: translateY(0) scale(1); } }
 @media (max-width: 480px) { section[aria-label="Focus timer"] > header { flex-wrap: wrap; gap: 0.75rem; } }
 @media (prefers-reduced-motion: reduce) { * { animation: none !important; transition: none !important; } }
+.cauldron { position: relative; height: 120px; display: flex; align-items: flex-end; justify-content: center; }
+.cauldron-pot { position: relative; width: 120px; height: 70px; border-radius: 0 0 60px 60px; background: var(--muted); border: 2px solid var(--border); box-shadow: 0 -8px 24px -6px color-mix(in oklab, var(--elixir) 40%, transparent); }
+.cauldron-pot span { position: absolute; bottom: 55px; width: 14px; height: 14px; border-radius: 50%; background: color-mix(in oklab, var(--elixir) 60%, transparent); animation: bubble 2.4s ease-in infinite; }
+.cauldron-pot span:nth-child(1) { left: 25px; } .cauldron-pot span:nth-child(2) { left: 55px; animation-delay: .8s; } .cauldron-pot span:nth-child(3) { left: 85px; animation-delay: 1.6s; }
+.cauldron-active .cauldron-pot { box-shadow: 0 -10px 40px -4px var(--primary); }
+.reaction-harmony::after, .reaction-chaos::after { content: ""; position: absolute; inset: 0; border-radius: 50%; pointer-events: none; animation: burst 1.2s ease-out both; }
+.reaction-harmony::after { background: radial-gradient(circle, color-mix(in oklab, var(--elixir) 70%, transparent), color-mix(in oklab, var(--primary) 40%, transparent) 40%, transparent 70%); }
+.reaction-chaos::after { background: radial-gradient(circle, color-mix(in oklab, var(--muted-foreground) 60%, transparent), transparent 70%); filter: blur(6px); }
+@keyframes bubble { 0% { transform: translateY(0) scale(.6); opacity: 0; } 30% { opacity: 1; } 100% { transform: translateY(-50px) scale(1.2); opacity: 0; } }
+@keyframes burst { from { transform: scale(.2); opacity: 1; } to { transform: scale(1.6); opacity: 0; } }
+.tombstone { display: flex; align-items: center; gap: .25rem; padding: .6rem .5rem .5rem .75rem; border: 1px solid var(--border); border-radius: 40px 40px 4px 4px; background: var(--muted); }
+.tombstone:hover { border-color: var(--primary); }
+.companion { display: flex; gap: 1rem; align-items: center; margin-top: .75rem; }
+.companion-orb { flex-shrink: 0; display: grid; place-items: center; width: 64px; height: 64px; border-radius: 50%; font-size: 1.8rem; color: var(--accent); background: var(--secondary); box-shadow: var(--glow); animation: level-glow 1.4s ease-out; }
+.companion-cursed .companion-orb { box-shadow: 0 0 24px -4px var(--ember); animation: wraith-hit .5s ease 2; }
+@keyframes level-glow { from { box-shadow: 0 0 60px 10px var(--primary); } }
+.crown-badge { display: inline-flex; align-items: center; gap: .25rem; font-size: .7rem; padding: .15rem .5rem; border: 1px solid var(--primary); border-radius: 999px; color: var(--primary); box-shadow: var(--glow); }
+.cal-day { border-radius: 3px; padding: 2px 0; background: color-mix(in oklab, var(--elixir) calc(var(--heat) * 70%), var(--muted)); }
+.cal-today { outline: 1px solid var(--primary); }
+.cal-month { border: 1px solid var(--border); border-radius: 4px; padding: 3px 0; color: var(--muted-foreground); }
+.cal-best { border-color: var(--primary); color: var(--accent); box-shadow: var(--glow); }
+.cobwebs { position: fixed; inset: 0; z-index: 40; pointer-events: none; animation: fade-in-webs 1s ease-out; background:
+  radial-gradient(circle at 0 0, transparent 0 40px, color-mix(in oklab, var(--accent) 18%, transparent) 41px 42px, transparent 43px 80px, color-mix(in oklab, var(--accent) 14%, transparent) 81px 82px, transparent 83px),
+  radial-gradient(circle at 100% 0, transparent 0 50px, color-mix(in oklab, var(--accent) 16%, transparent) 51px 52px, transparent 53px 100px, color-mix(in oklab, var(--accent) 12%, transparent) 101px 102px, transparent 103px),
+  radial-gradient(circle at 0 100%, transparent 0 60px, color-mix(in oklab, var(--accent) 14%, transparent) 61px 62px, transparent 63px),
+  radial-gradient(circle at 100% 100%, transparent 0 45px, color-mix(in oklab, var(--accent) 16%, transparent) 46px 47px, transparent 48px 90px, color-mix(in oklab, var(--accent) 12%, transparent) 91px 92px, transparent 93px);
+  box-shadow: inset 0 0 80px color-mix(in oklab, var(--background) 80%, transparent); }
+@keyframes fade-in-webs { from { opacity: 0; } }

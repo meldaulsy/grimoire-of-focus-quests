@@ -1,0 +1,31 @@
+import { describe, expect, it } from "vitest";
+import { bestMonth, brew, completeRitual, focusSlip, recallNote, recallQuestion, seedState, maxHp } from "./grimoire";
+
+const base = () => ({ ...seedState(), hp: 70, cursed: true, ingredients: { moonpetal: 1, ashroot: 1, starsalt: 1, wisp: 1 }, chaosEssence: 0, accessories: [] });
+describe("cauldron and curses", () => {
+  it("harmonious brew clears curse, deals 20 damage, unlocks an accessory", () => {
+    const r = brew(base(), "moonpetal", "starsalt");
+    expect(r?.harmonious).toBe(true); expect(r?.state.hp).toBe(50); expect(r?.state.cursed).toBe(false); expect(r?.state.accessories).toHaveLength(1);
+  });
+  it("chaotic brew gives 5 chaos essence", () => {
+    const r = brew(base(), "moonpetal", "ashroot");
+    expect(r?.harmonious).toBe(false); expect(r?.state.chaosEssence).toBe(5); expect(r?.state.ingredients.moonpetal).toBe(0);
+  });
+  it("cannot brew without ingredients", () => { expect(brew(base(), "wisp", "wisp")).toBeNull(); });
+  it("tab slip curses and heals monster 10, capped", () => {
+    expect(focusSlip({ ...seedState(), hp: 70 }).hp).toBe(80);
+    expect(focusSlip({ ...seedState(), hp: maxHp(1) }).hp).toBe(100);
+  });
+  it("ritual logs study minutes and lifts curse", () => {
+    const s = completeRitual({ ...seedState(), cursed: true, studyLog: {} }, 25, "2026-10-05");
+    expect(s.studyLog["2026-10-05"]).toBe(25); expect(s.cursed).toBe(false);
+  });
+  it("best month is highest total", () => { expect(bestMonth({ "2026-09-01": 100, "2026-10-01": 60, "2026-10-02": 60 })).toBe("2026-10"); });
+  it("recall quiz blanks a word and rewards once per day", () => {
+    const note = { id: "n", title: "Bio", content: "Mitochondria make ATP" };
+    expect(recallQuestion(note).answer).toBe("Mitochondria");
+    const s = { ...seedState(), notes: [note], ingredients: { moonpetal: 0, ashroot: 0, starsalt: 0, wisp: 0 } };
+    const r = recallNote(s, "n", "2026-11-22");
+    expect(r.ingredients.wisp).toBe(1); expect(recallNote(r, "n", "2026-11-22")).toBe(r);
+  });
+});

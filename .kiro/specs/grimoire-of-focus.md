@@ -22,9 +22,23 @@
 - Unsealing grants **+20 Essence** (once per entry).
 - Export: downloads a Markdown report of all entries grouped by status.
 
+## 4. Potion Cauldron
+- Ingredients: Moonpetal (quest), Ashroot (ritual), Star Salt (unseal), Spirit Wisp (tombstone recall).
+- Pick 2 and Brew. Harmonies: Moonpetal+Star Salt, Ashroot+Wisp, Moonpetal+Wisp → emerald/violet burst, next guardian accessory, clears cobweb curse, **20 bonus damage**.
+- Any other pair → smoky chaos, **+5 Chaos Essence**. Brewing plays a Web Audio cue.
+
+## 5. Whispering Tombstones & Tab-Slip Curse
+- Notes (title + content). Clicking one opens a spirit dialog that blanks the longest word as a recall question. Correct answer: +1 Spirit Wisp, +10 Essence, once per note per day.
+- During a strict ritual, leaving the tab or abandoning early curses: cobwebs at screen edges, guardian scolds, monster heals **10 HP** (capped). Cleared by completing a ritual or a harmonious brew.
+
+## 6. Monthly Companion (Ayın Muhafızı)
+- One guardian per month; level = 1 + floor(month minutes / 60); progress bar to next level with glow on level-up. Shows worn accessories.
+- Completed rituals log minutes per day. Daily calendar heatmap for the current month and 12-month totals; the highest month gets a crown badge.
+
 ## Persistence rules
 - All state lives in `localStorage` under key `grimoire-of-focus:v1` as one JSON object.
 - Read only after hydration (in `useEffect`) to avoid SSR mismatch; write on every change.
 - Missing/corrupt data falls back to seeded sample state.
 - Timer running state is NOT persisted (only durations and settings).
 - Persist evolutionXp, ambientMode and ambientVolume alongside existing state. Older saves receive safe defaults without losing quests, errors, levels or Essence. Audio playing state is not persisted.
+- Persist ingredients, chaosEssence, cursed, accessories, studyLog and notes. Older saves get empty study history and default notes/ingredients.

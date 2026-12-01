@@ -30,6 +30,9 @@ Ominous but encouraging. The student is an apprentice alchemist; procrastination
 | Mistake log | Sealed Errors |
 | Mastered | Unsealed |
 | XP | Essence |
+| Study note | Tombstone Spirit |
+| Monthly companion | Ayın Muhafızı |
+| Distraction penalty | Cobweb curse |
 
 Use the plain term in `aria-label`s alongside the flavour term for accessibility.
 

@@ -16,6 +16,13 @@ export function useGrimoire() {
       s.evolutionXp = Number.isFinite(s.evolutionXp) ? Math.max(0, s.evolutionXp % 100) : 0;
       s.ambientMode = ["off", "rain", "crypt", "chimes"].includes(s.ambientMode) ? s.ambientMode : "off";
       s.ambientVolume = Number.isFinite(s.ambientVolume) ? Math.max(0, Math.min(100, s.ambientVolume)) : 40;
+      const seed = seedState();
+      s.ingredients = { ...seed.ingredients, wisp: 0, ...(s.ingredients && typeof s.ingredients === "object" ? s.ingredients : {}) };
+      s.chaosEssence = Number.isFinite(s.chaosEssence) ? s.chaosEssence : 0;
+      s.cursed = s.cursed === true;
+      s.accessories = Array.isArray(s.accessories) ? s.accessories : [];
+      s.studyLog = parsed && !(parsed.studyLog && typeof parsed.studyLog === "object") ? {} : s.studyLog;
+      s.notes = Array.isArray(s.notes) ? s.notes : seed.notes;
     } catch { s = seedState(); }
     setState(s);
   }, []);

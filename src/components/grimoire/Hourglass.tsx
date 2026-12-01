@@ -1,7 +1,7 @@
 import { useEffect, useRef, useState } from "react";
 import type { GrimoireState } from "@/lib/grimoire";
 import { chime } from "@/lib/ambient";
-import { durationMinutes } from "@/lib/grimoire";
+import { durationMinutes, focusSlip } from "@/lib/grimoire";
 import { Button } from "@/components/ui/button";
 import { Play, Pause, RotateCcw } from "lucide-react";
 
@@ -35,13 +35,14 @@ export function Hourglass({ state, update, onRitualComplete }: Props) {
 
   useEffect(() => {
     if (!running || !state.strict || mode !== "focus") return;
-    const onVis = () => { if (document.hidden) { setLapses((l) => l + 1); setWarning("The Wraith felt you stray. Return to your ritual."); } };
+    const onVis = () => { if (document.hidden) { setLapses((l) => l + 1); update(focusSlip); setWarning("The Wraith felt you stray and recovers. Return to your ritual."); } };
     document.addEventListener("visibilitychange", onVis);
     return () => document.removeEventListener("visibilitychange", onVis);
-  }, [running, state.strict, mode]);
+  }, [running, state.strict, mode, update]);
 
   const reset = () => {
     if (running && state.strict && mode === "focus" && !confirm("Abandon the ritual? The Wraith grows stronger when you quit early.")) return;
+    if (running && mode === "focus" && left < total) update(focusSlip);
     setRunning(false); setLeft(total); setWarning(null);
   };
   const switchMode = (m: "focus" | "break") => {

@@ -36,3 +36,4 @@ use the editor.
 - Monster stage selection and all progression actions remain pure functions in the game-rules module so every reward and threshold can be tested without rendering.
 - Ambient owns playback UI while the audio module owns a single cancellable Web Audio graph; this prevents overlapping soundscapes and stale async starts.
 - Monster portraits use CDN asset pointers, with arrival effects in global semantic-token CSS, to keep binaries out of git and motion accessible.
+- Ingredients, curse, study log and notes rules also live in the game-rules module; components only render and dispatch them.

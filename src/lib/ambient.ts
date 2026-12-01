@@ -82,3 +82,17 @@ export function chime() {
     o.onended = () => { o.disconnect(); g.disconnect(); };
   } catch { /* Timer rewards must still complete when audio is unavailable. */ }
 }
+export function brewSound(harmonious: boolean) {
+  try {
+    const c = audioContext(); void c.resume();
+    const notes = harmonious ? [392, 523.25, 659.25, 783.99] : [180, 150, 120, 95];
+    notes.forEach((hz, i) => {
+      const o = c.createOscillator(); const g = c.createGain(); const t = c.currentTime + i * 0.12;
+      o.type = harmonious ? "sine" : "sawtooth"; o.frequency.setValueAtTime(hz, t);
+      if (!harmonious) o.frequency.exponentialRampToValueAtTime(hz * 0.6, t + 0.4);
+      g.gain.setValueAtTime(0.0001, t); g.gain.exponentialRampToValueAtTime(harmonious ? 0.12 : 0.06, t + 0.03); g.gain.exponentialRampToValueAtTime(0.0001, t + 0.9);
+      o.connect(g); g.connect(c.destination); o.start(t); o.stop(t + 1);
+      o.onended = () => { o.disconnect(); g.disconnect(); };
+    });
+  } catch { /* Brewing works without audio. */ }
+}

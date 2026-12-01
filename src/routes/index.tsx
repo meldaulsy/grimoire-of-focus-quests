@@ -6,6 +6,9 @@ import { SealedErrors } from "@/components/grimoire/SealedErrors";
 import { useGrimoire } from "@/lib/use-grimoire";
 import { completeRitual, titleFor } from "@/lib/grimoire";
 import { Ambient } from "@/components/grimoire/Ambient";
+import { Cauldron } from "@/components/grimoire/Cauldron";
+import { Tombstones } from "@/components/grimoire/Tombstones";
+import { Companion } from "@/components/grimoire/Companion";
 
 export const Route = createFileRoute("/")({
   head: () => ({
@@ -28,7 +31,8 @@ function Index() {
   if (!state) return <div className="flex min-h-screen items-center justify-center font-display text-muted-foreground">Opening the grimoire…</div>;
 
   return (
-    <main className="mx-auto max-w-6xl px-4 py-8 sm:py-12">
+    <main className="relative mx-auto max-w-6xl px-4 py-8 sm:py-12">
+      {state.cursed && <div className="cobwebs" aria-hidden />}
       <header className="mb-8 flex flex-col gap-4 sm:flex-row sm:items-end sm:justify-between">
         <div>
           <p className="font-lore italic text-muted-foreground">☾ Kiroween edition</p>
@@ -44,10 +48,13 @@ function Index() {
        <div className="mb-6"><Ambient state={state} update={update} /></div>
        <div className="grid gap-6 lg:grid-cols-2">
         <Hourglass state={state} update={update} onRitualComplete={() => {
-           update(completeRitual);
+           update((s) => completeRitual(s));
           setHitKey((k) => k + 1);
         }} />
         <Wraith state={state} update={update} hitKey={hitKey} />
+        <Companion state={state} />
+        <Cauldron state={state} update={update} />
+        <div className="lg:col-span-2"><Tombstones state={state} update={update} /></div>
         <div className="lg:col-span-2"><SealedErrors state={state} update={update} /></div>
       </div>
 
