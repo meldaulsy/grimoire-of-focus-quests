@@ -29,7 +29,8 @@
 
 ## 5. Whispering Tombstones & Tab-Slip Curse
 - Notes (title + content). Clicking one opens a spirit dialog that blanks the longest word as a recall question. Correct answer: +1 Spirit Wisp, +10 Essence, once per note per day.
-- During a strict ritual, leaving the tab or abandoning early curses: cobwebs at screen edges, guardian scolds, monster heals **10 HP** (capped). Cleared by completing a ritual or a harmonious brew.
+- During a strict ritual, leaving the tab or abandoning early curses: cobwebs at screen edges, guardian scolds, and monster heals **10 HP** (capped). A tab slip additionally deducts **10 Essence** (never below zero); abandoning early keeps the existing Essence behavior. Cleared by completing a ritual or a harmonious brew.
+- Returning after a tab slip triggers a brief witch-wraith apparition and an accessible warning with the exact Essence/HP changes. Witch Warp navigation scrolls to main sections through a fast violet-mist effect. Both cues respect reduced motion; their synthesized sounds play only while ambient audio is active.
 
 ## 6. Monthly Companion (Ayın Muhafızı)
 - One guardian per month; level = 1 + floor(month minutes / 60); progress bar to next level with glow on level-up. Shows worn accessories.

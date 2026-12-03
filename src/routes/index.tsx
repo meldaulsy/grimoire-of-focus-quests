@@ -9,6 +9,7 @@ import { Ambient } from "@/components/grimoire/Ambient";
 import { Cauldron } from "@/components/grimoire/Cauldron";
 import { Tombstones } from "@/components/grimoire/Tombstones";
 import { Companion } from "@/components/grimoire/Companion";
+import { WitchWarp } from "@/components/grimoire/WitchWarp";
 
 export const Route = createFileRoute("/")({
   head: () => ({
@@ -45,17 +46,20 @@ function Index() {
         </div>
       </header>
 
-       <div className="mb-6"><Ambient state={state} update={update} /></div>
-       <div className="grid gap-6 lg:grid-cols-2">
-        <Hourglass state={state} update={update} onRitualComplete={() => {
-           update((s) => completeRitual(s));
-          setHitKey((k) => k + 1);
-        }} />
-        <Wraith state={state} update={update} hitKey={hitKey} />
+      <div className="mb-6"><Ambient state={state} update={update} /></div>
+      <WitchWarp />
+      <div className="grid gap-6 lg:grid-cols-2">
+        <div id="hourglass" className="scroll-mt-6">
+          <Hourglass state={state} update={update} onRitualComplete={() => {
+            update((s) => completeRitual(s));
+            setHitKey((k) => k + 1);
+          }} />
+        </div>
+        <div id="wraith" className="scroll-mt-6"><Wraith state={state} update={update} hitKey={hitKey} /></div>
         <Companion state={state} />
-        <Cauldron state={state} update={update} />
-        <div className="lg:col-span-2"><Tombstones state={state} update={update} /></div>
-        <div className="lg:col-span-2"><SealedErrors state={state} update={update} /></div>
+        <div id="cauldron" className="scroll-mt-6"><Cauldron state={state} update={update} /></div>
+        <div id="tombstones" className="scroll-mt-6 lg:col-span-2"><Tombstones state={state} update={update} /></div>
+        <div id="sealed-errors" className="scroll-mt-6 lg:col-span-2"><SealedErrors state={state} update={update} /></div>
       </div>
 
       <footer className="mt-10 text-center font-lore text-sm italic text-muted-foreground">Your progress is kept in this browser.</footer>

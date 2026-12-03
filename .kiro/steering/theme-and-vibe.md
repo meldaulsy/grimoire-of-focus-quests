@@ -37,7 +37,7 @@ Ominous but encouraging. The student is an apprentice alchemist; procrastination
 Use the plain term in `aria-label`s alongside the flavour term for accessibility.
 
 ## Motion
-Normal interactions remain subtle: glow cues, gentle shake on damage, fade-ins. Monster evolution is the dramatic exception: violet wraith/lich, crimson stalker/sovereign, silver gargoyle flash with a unique arrival per creature. Respect `prefers-reduced-motion`; remove flashes and movement for that preference.
+Normal interactions remain subtle: glow cues, gentle shake on damage, fade-ins. Monster evolution and returning tab-slip apparitions are the dramatic exceptions: violet wraith/lich, crimson stalker/sovereign, silver gargoyle flash with a unique arrival per creature. Witch Warp uses a brief violet mist without blocking navigation. Respect `prefers-reduced-motion`; remove flashes and movement for that preference.
 
 ## Bestiary & sound
 - Use consistent illustrated full-body gothic creatures, not emoji substitutes. Keep portraits framed at stable dimensions and clearly visible, with unlocked/locked stages and readable vitality/progression labels.

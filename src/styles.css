@@ -210,3 +210,21 @@ progress::-webkit-progress-value { background: var(--primary); transition: width
   radial-gradient(circle at 100% 100%, transparent 0 45px, color-mix(in oklab, var(--accent) 16%, transparent) 46px 47px, transparent 48px 90px, color-mix(in oklab, var(--accent) 12%, transparent) 91px 92px, transparent 93px);
   box-shadow: inset 0 0 80px color-mix(in oklab, var(--background) 80%, transparent); }
 @keyframes fade-in-webs { from { opacity: 0; } }
+
+/* Brief, non-blocking hauntings for tab slips and Witch Warp navigation. */
+.apparition, .witch-warp { position: fixed; inset: 0; z-index: 70; display: grid; place-items: center; pointer-events: none; overflow: hidden; }
+.apparition { background: radial-gradient(ellipse at center, color-mix(in oklab, var(--primary) 24%, transparent), transparent 62%); animation: apparition-veil 1.5s ease-out both; }
+.apparition-mist, .witch-warp-mist { position: absolute; inset: -20%; background:
+  radial-gradient(ellipse at 30% 60%, color-mix(in oklab, var(--accent) 16%, transparent), transparent 38%),
+  radial-gradient(ellipse at 70% 40%, color-mix(in oklab, var(--primary) 26%, transparent), transparent 42%);
+  filter: blur(18px); animation: haunting-mist 1.5s ease-out both; }
+.apparition-wraith { position: relative; width: min(46vw, 230px); max-height: 55vh; object-fit: contain; mix-blend-mode: screen; filter: drop-shadow(0 0 28px var(--primary)); animation: apparition-wraith 1.5s ease-out both; }
+.apparition-caption { position: absolute; top: 72%; font-family: var(--font-display); font-size: 1rem; letter-spacing: .18em; color: var(--accent); text-shadow: 0 0 16px var(--primary); }
+.witch-warp { z-index: 60; background: radial-gradient(ellipse at center, color-mix(in oklab, var(--primary) 20%, transparent), transparent 58%); animation: warp-veil .55s ease-out both; }
+.witch-warp-mist { animation-duration: .55s; }
+.witch-warp > span { position: relative; font-family: var(--font-display); font-size: .8rem; letter-spacing: .2em; color: var(--accent); text-shadow: 0 0 14px var(--primary); }
+@keyframes apparition-veil { 0%, 100% { opacity: 0; } 18%, 62% { opacity: 1; } }
+@keyframes apparition-wraith { 0% { opacity: 0; transform: translateY(35px) scale(.7) rotate(-5deg); filter: blur(10px) drop-shadow(0 0 28px var(--primary)); } 28% { opacity: .9; transform: translateY(0) scale(1.04) rotate(2deg); filter: blur(0) drop-shadow(0 0 28px var(--primary)); } 70% { opacity: .72; } 100% { opacity: 0; transform: translateY(-28px) scale(1.1) rotate(-2deg); } }
+@keyframes haunting-mist { from { opacity: 0; transform: translateX(-5%) scale(.85); } 45% { opacity: 1; } to { opacity: 0; transform: translateX(5%) scale(1.12); } }
+@keyframes warp-veil { 0%, 100% { opacity: 0; } 35% { opacity: 1; } }
+@media (prefers-reduced-motion: reduce) { .apparition, .witch-warp { display: none; } }

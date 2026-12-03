@@ -114,6 +114,7 @@ export const ACCESSORIES = ["Bat-wing ribbon", "Candle crown", "Violet aura", "T
 export const BREW_DAMAGE = 20;
 export const CHAOS_ESSENCE = 5;
 export const SLIP_HEAL = 10;
+export const SLIP_ESSENCE = 10;
 export const RECALL_ESSENCE = 10;
 export const GUARDIANS = ["Frostbat", "Hearth Ghoul", "Thaw Imp", "Rainwisp", "Bloom Banshee", "Sunmoth", "Ember Owl", "Harvest Cat", "Lantern Fox", "Pumpkin Wraithling", "Mist Raven", "Yule Specter"];
 
@@ -131,8 +132,18 @@ export function brew(s: GrimoireState, a: Ingredient, b: Ingredient): { state: G
   return accessory ? { state: next, harmonious: true, accessory } : { state: next, harmonious: true };
 }
 
-/** Leaving the tab or abandoning a ritual: curse + monster heals (capped at max HP). */
-export const focusSlip = (s: GrimoireState): GrimoireState => ({ ...s, cursed: true, hp: Math.min(maxHp(s.level), s.hp + SLIP_HEAL) });
+/** Abandoning a ritual retains the original curse and capped monster healing. */
+export const focusSlip = (s: GrimoireState): GrimoireState => ({
+  ...s,
+  cursed: true,
+  hp: Math.min(maxHp(s.level), s.hp + SLIP_HEAL),
+});
+
+/** A visibilitychange tab slip additionally costs Essence, never below zero. */
+export const tabSlip = (s: GrimoireState): GrimoireState => ({
+  ...focusSlip(s),
+  essence: Math.max(0, s.essence - SLIP_ESSENCE),
+});
 
 export const dayKey = (d = new Date()) => `${d.getFullYear()}-${String(d.getMonth() + 1).padStart(2, "0")}-${String(d.getDate()).padStart(2, "0")}`;
 export const logStudy = (s: GrimoireState, minutes: number, day = dayKey()): GrimoireState => ({ ...s, studyLog: { ...s.studyLog, [day]: (s.studyLog[day] ?? 0) + minutes } });

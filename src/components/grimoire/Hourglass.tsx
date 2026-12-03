@@ -1,8 +1,9 @@
 import { useEffect, useRef, useState } from "react";
 import type { GrimoireState } from "@/lib/grimoire";
-import { chime } from "@/lib/ambient";
-import { durationMinutes, focusSlip } from "@/lib/grimoire";
+import { apparitionSound, chime } from "@/lib/ambient";
+import { durationMinutes, focusSlip, tabSlip } from "@/lib/grimoire";
 import { Button } from "@/components/ui/button";
+import { Apparition } from "@/components/grimoire/Apparition";
 import { Play, Pause, RotateCcw } from "lucide-react";
 
 type Props = { state: GrimoireState; update: (fn: (s: GrimoireState) => GrimoireState) => void; onRitualComplete: () => void };
@@ -14,7 +15,12 @@ export function Hourglass({ state, update, onRitualComplete }: Props) {
   const [running, setRunning] = useState(false);
   const [lapses, setLapses] = useState(0);
   const [warning, setWarning] = useState<string | null>(null);
+  const [apparition, setApparition] = useState(false);
   const endRef = useRef<number>(0);
+  const latestState = useRef(state);
+  const slip = useRef<{ essence: number; hp: number } | null>(null);
+  const apparitionTimer = useRef<ReturnType<typeof setTimeout> | null>(null);
+  latestState.current = state;
 
   useEffect(() => { if (!running) setLeft(total); }, [total]); // eslint-disable-line react-hooks/exhaustive-deps
 
@@ -34,11 +40,38 @@ export function Hourglass({ state, update, onRitualComplete }: Props) {
   }, [running]); // eslint-disable-line react-hooks/exhaustive-deps
 
   useEffect(() => {
-    if (!running || !state.strict || mode !== "focus") return;
-    const onVis = () => { if (document.hidden) { setLapses((l) => l + 1); update(focusSlip); setWarning("The Wraith felt you stray and recovers. Return to your ritual."); } };
+    if (!running || !state.strict || mode !== "focus") { slip.current = null; return; }
+    const onVis = () => {
+      if (document.hidden) {
+        if (slip.current) return;
+        const before = latestState.current;
+        const after = tabSlip(before);
+        slip.current = { essence: before.essence - after.essence, hp: after.hp - before.hp };
+        setLapses((l) => l + 1);
+        update(tabSlip);
+        return;
+      }
+      const result = slip.current;
+      if (!result) return;
+      slip.current = null;
+      const feedback = [
+        result.essence > 0 ? `−${result.essence} Essence` : null,
+        result.hp > 0 ? `Wraith +${result.hp} HP` : null,
+        "cobweb curse",
+      ].filter(Boolean).join(" · ");
+      setWarning(`A witch-wraith crossed the veil while you were away: ${feedback}. Return to your ritual.`);
+      setApparition(true);
+      apparitionSound();
+      if (apparitionTimer.current) clearTimeout(apparitionTimer.current);
+      apparitionTimer.current = setTimeout(() => setApparition(false), 1500);
+    };
     document.addEventListener("visibilitychange", onVis);
     return () => document.removeEventListener("visibilitychange", onVis);
   }, [running, state.strict, mode, update]);
+
+  useEffect(() => () => {
+    if (apparitionTimer.current) clearTimeout(apparitionTimer.current);
+  }, []);
 
   const reset = () => {
     if (running && state.strict && mode === "focus" && !confirm("Abandon the ritual? The Wraith grows stronger when you quit early.")) return;
@@ -57,6 +90,7 @@ export function Hourglass({ state, update, onRitualComplete }: Props) {
 
   return (
     <section className="panel p-5 sm:p-6" aria-label="Focus timer">
+      <Apparition show={apparition} />
       <header className="mb-4 flex items-center justify-between">
         <h2 className="font-display text-lg text-accent">Cursed Hourglass</h2>
         <div className="flex gap-1 rounded-md bg-muted p-1 text-xs">

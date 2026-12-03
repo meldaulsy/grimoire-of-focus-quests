@@ -1,5 +1,5 @@
 import { describe, expect, it } from "vitest";
-import { bestMonth, brew, completeRitual, focusSlip, recallNote, recallQuestion, seedState, maxHp } from "./grimoire";
+import { bestMonth, brew, completeRitual, focusSlip, tabSlip, recallNote, recallQuestion, seedState, maxHp } from "./grimoire";
 
 const base = () => ({ ...seedState(), hp: 70, cursed: true, ingredients: { moonpetal: 1, ashroot: 1, starsalt: 1, wisp: 1 }, chaosEssence: 0, accessories: [] });
 describe("cauldron and curses", () => {
@@ -12,9 +12,16 @@ describe("cauldron and curses", () => {
     expect(r?.harmonious).toBe(false); expect(r?.state.chaosEssence).toBe(5); expect(r?.state.ingredients.moonpetal).toBe(0);
   });
   it("cannot brew without ingredients", () => { expect(brew(base(), "wisp", "wisp")).toBeNull(); });
-  it("tab slip curses and heals monster 10, capped", () => {
-    expect(focusSlip({ ...seedState(), hp: 70 }).hp).toBe(80);
-    expect(focusSlip({ ...seedState(), hp: maxHp(1) }).hp).toBe(100);
+  it("tab slip curses, costs 10 essence and heals monster 10, capped", () => {
+    const slipped = tabSlip({ ...seedState(), hp: 70, essence: 40, cursed: false });
+    expect(slipped.hp).toBe(80); expect(slipped.essence).toBe(30); expect(slipped.cursed).toBe(true);
+    expect(tabSlip({ ...seedState(), hp: maxHp(1) }).hp).toBe(100);
+  });
+  it("tab slip essence never drops below zero", () => {
+    expect(tabSlip({ ...seedState(), essence: 2 }).essence).toBe(0);
+  });
+  it("abandoning a ritual keeps the original essence balance", () => {
+    expect(focusSlip({ ...seedState(), essence: 40 }).essence).toBe(40);
   });
   it("ritual logs study minutes and lifts curse", () => {
     const s = completeRitual({ ...seedState(), cursed: true, studyLog: {} }, 25, "2026-10-05");

@@ -82,6 +82,50 @@ export function chime() {
     o.onended = () => { o.disconnect(); g.disconnect(); };
   } catch { /* Timer rewards must still complete when audio is unavailable. */ }
 }
+function activeAudio() {
+  if (!ctx || !master || ctx.state !== "running") return null;
+  return { context: ctx, output: master };
+}
+
+/** Short cues stay silent unless the ambient soundscape is actively playing. */
+export function apparitionSound() {
+  const audio = activeAudio();
+  if (!audio) return;
+  try {
+    const { context: c, output } = audio;
+    const oscillator = c.createOscillator(); const gain = c.createGain(); const filter = c.createBiquadFilter();
+    const time = c.currentTime;
+    oscillator.type = "triangle";
+    oscillator.frequency.setValueAtTime(520, time);
+    oscillator.frequency.exponentialRampToValueAtTime(72, time + 0.8);
+    filter.type = "lowpass"; filter.frequency.value = 900;
+    gain.gain.setValueAtTime(0.0001, time);
+    gain.gain.exponentialRampToValueAtTime(0.18, time + 0.04);
+    gain.gain.exponentialRampToValueAtTime(0.0001, time + 0.9);
+    oscillator.connect(filter); filter.connect(gain); gain.connect(output);
+    oscillator.start(time); oscillator.stop(time + 0.95);
+    oscillator.onended = () => { oscillator.disconnect(); filter.disconnect(); gain.disconnect(); };
+  } catch { /* The apparition remains visible when audio is unavailable. */ }
+}
+
+export function warpSound() {
+  const audio = activeAudio();
+  if (!audio) return;
+  try {
+    const { context: c, output } = audio;
+    [330, 495].forEach((hz, index) => {
+      const oscillator = c.createOscillator(); const gain = c.createGain(); const time = c.currentTime + index * 0.07;
+      oscillator.type = "sine"; oscillator.frequency.setValueAtTime(hz, time);
+      oscillator.frequency.exponentialRampToValueAtTime(hz * 1.5, time + 0.3);
+      gain.gain.setValueAtTime(0.0001, time);
+      gain.gain.exponentialRampToValueAtTime(0.09, time + 0.025);
+      gain.gain.exponentialRampToValueAtTime(0.0001, time + 0.35);
+      oscillator.connect(gain); gain.connect(output); oscillator.start(time); oscillator.stop(time + 0.4);
+      oscillator.onended = () => { oscillator.disconnect(); gain.disconnect(); };
+    });
+  } catch { /* Navigation must remain instant when audio is unavailable. */ }
+}
+
 export function brewSound(harmonious: boolean) {
   try {
     const c = audioContext(); void c.resume();
