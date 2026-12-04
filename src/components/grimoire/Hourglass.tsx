@@ -6,9 +6,9 @@ import { Button } from "@/components/ui/button";
 import { Apparition } from "@/components/grimoire/Apparition";
 import { Play, Pause, RotateCcw } from "lucide-react";
 
-type Props = { state: GrimoireState; update: (fn: (s: GrimoireState) => GrimoireState) => void; onRitualComplete: () => void };
+type Props = { state: GrimoireState; update: (fn: (s: GrimoireState) => GrimoireState) => void; onRitualComplete: () => void; onFocusActiveChange: (active: boolean) => void; onGuardianReturn: () => void };
 
-export function Hourglass({ state, update, onRitualComplete }: Props) {
+export function Hourglass({ state, update, onRitualComplete, onFocusActiveChange, onGuardianReturn }: Props) {
   const [mode, setMode] = useState<"focus" | "break">("focus");
   const total = (mode === "focus" ? state.focusMin : state.breakMin) * 60;
   const [left, setLeft] = useState(total);
@@ -19,10 +19,16 @@ export function Hourglass({ state, update, onRitualComplete }: Props) {
   const endRef = useRef<number>(0);
   const latestState = useRef(state);
   const slip = useRef<{ essence: number; hp: number } | null>(null);
+  const away = useRef(false);
   const apparitionTimer = useRef<ReturnType<typeof setTimeout> | null>(null);
   latestState.current = state;
 
   useEffect(() => { if (!running) setLeft(total); }, [total]); // eslint-disable-line react-hooks/exhaustive-deps
+
+  useEffect(() => {
+    onFocusActiveChange(running && mode === "focus");
+    return () => onFocusActiveChange(false);
+  }, [running, mode, onFocusActiveChange]);
 
   useEffect(() => {
     if (!running) return;
@@ -40,10 +46,12 @@ export function Hourglass({ state, update, onRitualComplete }: Props) {
   }, [running]); // eslint-disable-line react-hooks/exhaustive-deps
 
   useEffect(() => {
-    if (!running || !state.strict || mode !== "focus") { slip.current = null; return; }
+    if (!running || mode !== "focus") { slip.current = null; away.current = false; return; }
     const onVis = () => {
       if (document.hidden) {
-        if (slip.current) return;
+        if (away.current) return;
+        away.current = true;
+        if (!latestState.current.strict) return;
         const before = latestState.current;
         const after = tabSlip(before);
         slip.current = { essence: before.essence - after.essence, hp: after.hp - before.hp };
@@ -51,6 +59,9 @@ export function Hourglass({ state, update, onRitualComplete }: Props) {
         update(tabSlip);
         return;
       }
+      if (!away.current) return;
+      away.current = false;
+      onGuardianReturn();
       const result = slip.current;
       if (!result) return;
       slip.current = null;
@@ -67,7 +78,7 @@ export function Hourglass({ state, update, onRitualComplete }: Props) {
     };
     document.addEventListener("visibilitychange", onVis);
     return () => document.removeEventListener("visibilitychange", onVis);
-  }, [running, state.strict, mode, update]);
+  }, [running, mode, update, onGuardianReturn]);
 
   useEffect(() => () => {
     if (apparitionTimer.current) clearTimeout(apparitionTimer.current);

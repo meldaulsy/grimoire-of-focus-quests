@@ -29,12 +29,13 @@
 
 ## 5. Whispering Tombstones & Tab-Slip Curse
 - Notes (title + content). Clicking one opens a spirit dialog that blanks the longest word as a recall question. Correct answer: +1 Spirit Wisp, +10 Essence, once per note per day.
-- During a strict ritual, leaving the tab or abandoning early curses: cobwebs at screen edges, guardian scolds, and monster heals **10 HP** (capped). A tab slip additionally deducts **10 Essence** (never below zero); abandoning early keeps the existing Essence behavior. Cleared by completing a ritual or a harmonious brew.
+- During a strict ritual, leaving the tab or abandoning early curses: cobwebs at screen edges, guardian scolds, and monster heals **10 HP** (capped). A tab slip additionally deducts **5 Essence** (never below zero); abandoning early keeps the existing Essence behavior. Cleared by completing a ritual or a harmonious brew.
 - Returning after a tab slip triggers a brief witch-wraith apparition and an accessible warning with the exact Essence/HP changes. Witch Warp navigation scrolls to main sections through a fast violet-mist effect. Both cues respect reduced motion; their synthesized sounds play only while ambient audio is active.
 
 ## 6. Monthly Companion (Ayın Muhafızı)
 - One guardian per month; level = 1 + floor(month minutes / 60); progress bar to next level with glow on level-up. Shows worn accessories.
 - Completed rituals log minutes per day. Daily calendar heatmap for the current month and 12-month totals; the highest month gets a crown badge.
+- During active focus, returning from a hidden tab summons the current monthly guardian as a floating ghost call and briefly flashes/scrolls back to the Hourglass. Navigation to other study sections summons the same call without interrupting the chosen destination; its return action warps back to focus. The call expires after six seconds or can be dismissed. Idle, paused and break sessions do not summon it. Strict mode alone controls tab penalties; the call adds no persisted fields and remains visible with reduced motion.
 
 ## Persistence rules
 - All state lives in `localStorage` under key `grimoire-of-focus:v1` as one JSON object.

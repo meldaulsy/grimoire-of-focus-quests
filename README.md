@@ -2,8 +2,9 @@
 
 A dark, gothic-alchemical focus & study app built for **Kiroween**.
 
-- **Cursed Hourglass** — customizable focus/break timer with progress ring, strict-focus tab-slip apparitions, a 10 Essence penalty and a generated ambient drone (Web Audio API).
+- **Cursed Hourglass** — customizable focus/break timer with progress ring, strict-focus tab-slip apparitions, a 5 Essence penalty and a generated ambient drone (Web Audio API).
 - **Witch Warp** — fast violet-mist navigation between the main study sections, with optional synthesized sound cues.
+- **Guardian call** — the current monthly helper calls for focus on active-ritual tab returns or navigation away, with a brief return flash and a dismissible six-second popup; section navigation never applies a penalty.
 - **Procrastination Wraith** — add study quests; completing quests and rituals damages the Wraith. Defeat it to level up and earn titles.
 - **Sealed Errors** — log mistakes (topic, what went wrong, takeaway), filter them, unseal them for Essence, export a Markdown report.
 

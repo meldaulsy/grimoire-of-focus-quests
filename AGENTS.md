@@ -37,3 +37,4 @@ use the editor.
 - Ambient owns playback UI while the audio module owns a single cancellable Web Audio graph; this prevents overlapping soundscapes and stale async starts.
 - Monster portraits use CDN asset pointers, with arrival effects in global semantic-token CSS, to keep binaries out of git and motion accessible.
 - Ingredients, curse, study log and notes rules also live in the game-rules module; components only render and dispatch them.
+- Guardian calls and return flashes are transient route-level UI; timer callbacks expose active focus and tab returns without adding persisted fields or another penalty handler.

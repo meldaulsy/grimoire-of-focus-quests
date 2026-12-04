@@ -1,5 +1,5 @@
 import { createFileRoute } from "@tanstack/react-router";
-import { useState } from "react";
+import { useCallback, useEffect, useRef, useState } from "react";
 import { Hourglass } from "@/components/grimoire/Hourglass";
 import { Wraith } from "@/components/grimoire/Wraith";
 import { SealedErrors } from "@/components/grimoire/SealedErrors";
@@ -10,6 +10,7 @@ import { Cauldron } from "@/components/grimoire/Cauldron";
 import { Tombstones } from "@/components/grimoire/Tombstones";
 import { Companion } from "@/components/grimoire/Companion";
 import { WitchWarp } from "@/components/grimoire/WitchWarp";
+import { GuardianCall } from "@/components/grimoire/GuardianCall";
 
 export const Route = createFileRoute("/")({
   head: () => ({
@@ -28,12 +29,47 @@ export const Route = createFileRoute("/")({
 function Index() {
   const [state, update] = useGrimoire();
   const [hitKey, setHitKey] = useState(0);
+  const [focusActive, setFocusActive] = useState(false);
+  const [guardianCall, setGuardianCall] = useState(0);
+  const [guardianFlash, setGuardianFlash] = useState(0);
+  const callTimer = useRef<ReturnType<typeof setTimeout> | null>(null);
+  const flashTimer = useRef<ReturnType<typeof setTimeout> | null>(null);
+
+  const returnToFocus = useCallback(() => {
+    const reducedMotion = window.matchMedia("(prefers-reduced-motion: reduce)").matches;
+    document.getElementById("hourglass")?.scrollIntoView({ behavior: reducedMotion ? "auto" : "smooth", block: "start" });
+    setGuardianFlash((n) => n + 1);
+    if (flashTimer.current) clearTimeout(flashTimer.current);
+    flashTimer.current = setTimeout(() => setGuardianFlash(0), 550);
+  }, []);
+
+  const summonGuardian = useCallback(() => {
+    setGuardianCall((n) => n + 1);
+    if (callTimer.current) clearTimeout(callTimer.current);
+    callTimer.current = setTimeout(() => setGuardianCall(0), 6000);
+  }, []);
+
+  const onGuardianReturn = useCallback(() => {
+    summonGuardian();
+    returnToFocus();
+  }, [summonGuardian, returnToFocus]);
+
+  useEffect(() => {
+    if (!focusActive) setGuardianCall(0);
+  }, [focusActive]);
+
+  useEffect(() => () => {
+    if (callTimer.current) clearTimeout(callTimer.current);
+    if (flashTimer.current) clearTimeout(flashTimer.current);
+  }, []);
 
   if (!state) return <div className="flex min-h-screen items-center justify-center font-display text-muted-foreground">Opening the grimoire…</div>;
 
   return (
     <main className="relative mx-auto max-w-6xl px-4 py-8 sm:py-12">
       {state.cursed && <div className="cobwebs" aria-hidden />}
+      {guardianCall > 0 && <GuardianCall key={guardianCall} onReturn={returnToFocus} onDismiss={() => setGuardianCall(0)} />}
+      {guardianFlash > 0 && <div key={guardianFlash} className="witch-warp" aria-hidden="true"><div className="witch-warp-mist" /></div>}
       <header className="mb-8 flex flex-col gap-4 sm:flex-row sm:items-end sm:justify-between">
         <div>
           <p className="font-lore italic text-muted-foreground">☾ Kiroween edition</p>
@@ -47,10 +83,10 @@ function Index() {
       </header>
 
       <div className="mb-6"><Ambient state={state} update={update} /></div>
-      <WitchWarp />
+      <WitchWarp onNavigate={(id) => { if (focusActive && id !== "hourglass" && id !== "wraith") summonGuardian(); }} />
       <div className="grid gap-6 lg:grid-cols-2">
         <div id="hourglass" className="scroll-mt-6">
-          <Hourglass state={state} update={update} onRitualComplete={() => {
+          <Hourglass state={state} update={update} onFocusActiveChange={setFocusActive} onGuardianReturn={onGuardianReturn} onRitualComplete={() => {
             update((s) => completeRitual(s));
             setHitKey((k) => k + 1);
           }} />

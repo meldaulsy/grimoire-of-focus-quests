@@ -11,7 +11,7 @@ const destinations = [
   { id: "sealed-errors", label: "Errors", name: "Sealed Errors" },
 ];
 
-export function WitchWarp() {
+export function WitchWarp({ onNavigate }: { onNavigate: (id: string) => void }) {
   const [warping, setWarping] = useState<string | null>(null);
   const timer = useRef<ReturnType<typeof setTimeout> | null>(null);
 
@@ -24,6 +24,7 @@ export function WitchWarp() {
     setWarping(id);
     warpSound();
     document.getElementById(id)?.scrollIntoView({ behavior: reducedMotion ? "auto" : "smooth", block: "start" });
+    onNavigate(id);
     if (timer.current) clearTimeout(timer.current);
     timer.current = setTimeout(() => setWarping(null), 550);
   };

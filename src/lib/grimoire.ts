@@ -114,7 +114,7 @@ export const ACCESSORIES = ["Bat-wing ribbon", "Candle crown", "Violet aura", "T
 export const BREW_DAMAGE = 20;
 export const CHAOS_ESSENCE = 5;
 export const SLIP_HEAL = 10;
-export const SLIP_ESSENCE = 10;
+export const SLIP_ESSENCE = 5;
 export const RECALL_ESSENCE = 10;
 export const GUARDIANS = ["Frostbat", "Hearth Ghoul", "Thaw Imp", "Rainwisp", "Bloom Banshee", "Sunmoth", "Ember Owl", "Harvest Cat", "Lantern Fox", "Pumpkin Wraithling", "Mist Raven", "Yule Specter"];
 
