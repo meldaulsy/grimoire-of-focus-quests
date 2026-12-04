@@ -11,20 +11,20 @@ export function Companion({ state }: { state: GrimoireState }) {
   const today = dayKey();
   return <section className="panel p-5 sm:p-6" aria-label="Monthly companion and study calendar">
     <header className="flex items-center justify-between gap-2">
-      <h2 className="font-display text-lg text-accent">Ayın Muhafızı</h2>
+      <h2 className="font-display text-lg text-accent">Monthly Guardian</h2>
       {best === key && <span className="crown-badge"><Crown className="size-3" /> Best month</span>}
     </header>
     <div className={`companion ${state.cursed ? "companion-cursed" : ""}`}>
       <div key={level} className="companion-orb" aria-hidden>☾</div>
       <div className="min-w-0">
-        <p className="font-display text-foreground">{GUARDIANS[m]} · Lv {level}</p>
-        <p className={`text-sm ${state.cursed ? "text-ember" : "text-muted-foreground"}`}>{state.cursed ? "“You strayed! Finish a ritual or brew a harmony to lift the cobwebs.”" : "“Your guardian watches proudly.”"}</p>
-        {state.accessories.length > 0 && <p className="mt-1 text-xs text-elixir">Wearing: {state.accessories.join(", ")}</p>}
+        <p className="font-display text-foreground">{GUARDIANS[m]} · Level {level}</p>
+        <p className={`text-sm ${state.cursed ? "text-ember" : "text-muted-foreground"}`}>{state.cursed ? "“You strayed from your studies! Finish a ritual or brew a harmonious potion to clear the cobwebs.”" : "“I am proud of your focus. Keep going!”"}</p>
+        {state.accessories.length > 0 && <p className="mt-1 text-xs text-elixir">Equipped: {state.accessories.join(", ")}</p>}
       </div>
     </div>
-    <div className="mt-3 flex justify-between text-xs text-muted-foreground"><span>Studied this month</span><span className="tabular-nums">{(minutes / 60).toFixed(1)} h</span></div>
-    <progress aria-label="Guardian level progress" className="essence-progress mt-2" value={minutes % 60} max={60} />
-    <ol className="mt-4 grid grid-cols-7 gap-1 text-center text-[10px]" aria-label={`Study calendar ${MONTHS[m]}`}>
+    <div className="mt-3 flex justify-between text-xs text-muted-foreground"><span>Focus hours this month</span><span className="tabular-nums">{(minutes / 60).toFixed(1)} h</span></div>
+    <progress aria-label="Progress to next guardian level" className="essence-progress mt-2" value={minutes % 60} max={60} />
+    <ol className="mt-4 grid grid-cols-7 gap-1 text-center text-[10px]" aria-label={`Study calendar for ${MONTHS[m]}`}>
       {["M", "T", "W", "T", "F", "S", "S"].map((d, i) => <li key={`h${i}`} className="text-muted-foreground">{d}</li>)}
       {Array.from({ length: offset }, (_, i) => <li key={`e${i}`} />)}
       {Array.from({ length: days }, (_, i) => {

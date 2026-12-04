@@ -31,7 +31,7 @@ Ominous but encouraging. The student is an apprentice alchemist; procrastination
 | Mastered | Unsealed |
 | XP | Essence |
 | Study note | Tombstone Spirit |
-| Monthly companion | Ayın Muhafızı |
+| Monthly companion | Monthly Guardian |
 | Distraction penalty | Cobweb curse |
 
 Use the plain term in `aria-label`s alongside the flavour term for accessibility.
